@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sweet Dreams Bakery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink: #e91e8c;
+      --pink-light: #fff0f8;
+      --pink-mid: #fce4f3;
+      --cream: #fffaf5;
+      --dark: #1a1a2e;
+      --gray: #6b7280;
+      --white: #ffffff;
+      --font-display: 'Playfair Display', serif;
+      --font-body: 'Inter', sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--font-body); background: var(--cream); color: var(--dark); }
+
+    /* ── NAVBAR ── */
+    nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 6%; background: var(--white);
+      position: sticky; top: 0; z-index: 200;
+      box-shadow: 0 1px 16px rgba(0,0,0,0.07);
+    }
+    .logo { font-family: var(--font-display); font-size: 1.6rem; color: var(--pink); font-weight: 700; }
+    .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+    .nav-links a { text-decoration: none; color: var(--dark); font-size: 0.9rem; font-weight: 500; cursor: pointer; }
+    .nav-links a:hover { color: var(--pink); }
+    .btn-nav {
+      background: var(--pink); color: #fff !important;
+      padding: 9px 22px; border-radius: 999px; font-weight: 600 !important;
+    }
+    .user-info {
+      display: none; align-items: center; gap: 10px;
+      background: var(--pink-light); padding: 6px 16px; border-radius: 999px;
+    }
+    .user-info span { font-size: 0.85rem; font-weight: 600; color: var(--pink); }
+    .btn-logout {
+      background: none; border: 1.5px solid var(--pink); color: var(--pink);
+      padding: 5px 14px; border-radius: 999px; font-size: 0.8rem;
+      font-weight: 600; cursor: pointer;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, #fff0f8 0%, #fce4f3 50%, #ffe8d6 100%);
+      padding: 6rem 6% 4rem; display: flex; align-items: center; gap: 4rem;
+    }
+    .hero-text { flex: 1; }
+    .hero-badge {
+      display: inline-block; background: var(--pink); color: #fff;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 1.5px;
+      text-transform: uppercase; padding: 6px 16px;
+      border-radius: 999px; margin-bottom: 1.5rem;
+    }
+    .hero h1 { font-family: var(--font-display); font-size: 3.5rem; line-height: 1.15; margin-bottom: 1rem; }
+    .hero h1 span { color: var(--pink); }
+    .hero p { font-size: 1.05rem; color: var(--gray); line-height: 1.8; max-width: 440px; margin-bottom: 2rem; }
+    .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-primary {
+      display: inline-block; background: var(--pink); color: #fff;
+      padding: 13px 34px; border-radius: 999px; text-decoration: none;
+      font-size: 0.95rem; font-weight: 600; cursor: pointer; border: none;
+      box-shadow: 0 4px 20px rgba(233,30,140,0.35); transition: transform 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-secondary {
+      display: inline-block; background: transparent; color: var(--pink);
+      padding: 13px 34px; border-radius: 999px; text-decoration: none;
+      font-size: 0.95rem; font-weight: 600; border: 2px solid var(--pink);
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-secondary:hover { background: var(--pink); color: #fff; }
+    .hero-img img {
+      width: 380px; height: 380px; border-radius: 50%;
+      object-fit: cover; box-shadow: 0 8px 40px rgba(233,30,140,0.2);
+    }
+
+    /* ── MENU SECTION ── */
+    .menu { padding: 5rem 6%; }
+    .section-header { text-align: center; margin-bottom: 3rem; }
+    .section-header h2 { font-family: var(--font-display); font-size: 2.4rem; }
+    .section-header p { color: var(--gray); margin-top: 0.5rem; }
+    .underline { width: 60px; height: 4px; background: var(--pink); border-radius: 2px; margin: 0.75rem auto 0; }
+
+    .category-tabs { display: flex; justify-content: center; gap: 0.75rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
+    .cat-tab {
+      padding: 8px 22px; border-radius: 999px; border: 1.5px solid #e5e7eb;
+      background: transparent; font-size: 0.9rem; font-weight: 500;
+      cursor: pointer; transition: all 0.2s; color: var(--gray);
+    }
+    .cat-tab.active, .cat-tab:hover { background: var(--pink); color: #fff; border-color: var(--pink); }
+
+    /* CAKE GRID WITH IMAGES */
+    .cake-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1.75rem; }
+    .cake-card {
+      background: var(--white); border-radius: 18px; overflow: hidden;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .cake-card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(233,30,140,0.15); }
+
+    /* IMAGE CONTAINER */
+    .cake-img-wrap {
+      position: relative; width: 100%; height: 220px; overflow: hidden;
+      background: linear-gradient(135deg, #fce4f3, #fff0f8);
+    }
+    .cake-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .cake-card:hover .cake-img-wrap img { transform: scale(1.07); }
+    .cake-badge {
+      position: absolute; top: 12px; left: 12px;
+      background: var(--pink); color: #fff;
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1px; padding: 4px 10px; border-radius: 999px;
+    }
+    .featured-badge {
+      position: absolute; top: 12px; right: 12px;
+      background: #fbbf24; color: #78350f;
+      font-size: 0.7rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px;
+    }
+
+    .card-body { padding: 1.25rem 1.25rem 0.75rem; }
+    .card-body h3 { font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 0.4rem; }
+    .card-body p { font-size: 0.85rem; color: var(--gray); line-height: 1.6; }
+
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.75rem 1.25rem 1.25rem;
+    }
+    .price { font-size: 1.3rem; font-weight: 700; color: var(--pink); }
+    .btn-order {
+      background: var(--pink); color: #fff;
+      padding: 9px 22px; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 600;
+      border: none; cursor: pointer; transition: transform 0.2s;
+    }
+    .btn-order:hover { transform: scale(1.05); }
+
+    /* ── MODAL OVERLAY ── */
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5); z-index: 500;
+      align-items: center; justify-content: center;
+      padding: 1rem;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+      background: var(--white); border-radius: 24px;
+      padding: 2.5rem; width: 100%; max-width: 440px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.75rem; }
+    .modal-header h2 { font-family: var(--font-display); font-size: 1.7rem; }
+    .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--gray); }
+    .modal-tabs { display: flex; gap: 0; margin-bottom: 1.75rem; background: #f3f4f6; border-radius: 10px; padding: 4px; }
+    .modal-tab {
+      flex: 1; padding: 8px; text-align: center;
+      border-radius: 8px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; border: none; background: none; color: var(--gray);
+      transition: all 0.2s;
+    }
+    .modal-tab.active { background: var(--white); color: var(--pink); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+
+    .fg { margin-bottom: 1.1rem; }
+    .fg label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; }
+    .fg input {
+      width: 100%; padding: 11px 14px; border: 1.5px solid #e5e7eb;
+      border-radius: 10px; font-size: 0.95rem; outline: none;
+      transition: border-color 0.2s; background: #fafafa;
+    }
+    .fg input:focus { border-color: var(--pink); background: var(--white); box-shadow: 0 0 0 3px rgba(233,30,140,0.1); }
+    .btn-submit {
+      width: 100%; padding: 13px; background: var(--pink); color: #fff;
+      border: none; border-radius: 12px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: transform 0.2s;
+      box-shadow: 0 4px 20px rgba(233,30,140,0.3);
+    }
+    .btn-submit:hover { transform: translateY(-1px); }
+    .modal-msg { font-size: 0.85rem; text-align: center; margin-top: 0.75rem; min-height: 20px; }
+    .modal-msg.err { color: #ef4444; }
+    .modal-msg.ok  { color: #10b981; }
+    .switch-text { text-align: center; margin-top: 1rem; font-size: 0.85rem; color: var(--gray); }
+    .switch-text a { color: var(--pink); font-weight: 600; cursor: pointer; }
+
+    /* ── ORDER MODAL ── */
+    .order-modal { max-width: 560px; }
+    .order-cake-info {
+      display: flex; align-items: center; gap: 1rem;
+      background: var(--pink-light); border-radius: 12px; padding: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .order-cake-info img { width: 70px; height: 70px; border-radius: 10px; object-fit: cover; }
+    .order-cake-info h4 { font-family: var(--font-display); font-size: 1.1rem; }
+    .order-cake-info span { color: var(--pink); font-weight: 700; font-size: 1.1rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .fg textarea {
+      width: 100%; padding: 11px 14px; border: 1.5px solid #e5e7eb;
+      border-radius: 10px; font-size: 0.9rem; outline: none; resize: vertical;
+      min-height: 80px; font-family: var(--font-body);
+    }
+    .fg textarea:focus { border-color: var(--pink); }
+    .fg select {
+      width: 100%; padding: 11px 14px; border: 1.5px solid #e5e7eb;
+      border-radius: 10px; font-size: 0.95rem; outline: none; background: #fafafa;
+    }
+    .fg select:focus { border-color: var(--pink); }
+    .total-bar {
+      background: var(--pink-light); border-radius: 10px;
+      padding: 0.85rem 1rem; margin-bottom: 1rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .total-bar span { font-size: 0.9rem; color: var(--gray); }
+    .total-bar strong { color: var(--pink); font-size: 1.15rem; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--dark); color: #fff;
+      padding: 14px 22px; border-radius: 12px;
+      font-size: 0.9rem; font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      transform: translateY(80px); opacity: 0;
+      transition: all 0.3s; z-index: 999;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { background: #065f46; }
+    .toast.error { background: #991b1b; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark); color: #aaa;
+      text-align: center; padding: 2.5rem 6%; font-size: 0.9rem;
+    }
+    footer span { color: var(--pink); }
+
+    /* ── LOADING ── */
+    .spinner-wrap { text-align: center; padding: 4rem; grid-column: 1/-1; }
+    .spinner {
+      width: 40px; height: 40px; border: 3px solid #f3e8f0;
+      border-top-color: var(--pink); border-radius: 50%;
+      animation: spin 0.7s linear infinite; margin: 0 auto 1rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 768px) {
+      .hero { flex-direction: column; padding: 4rem 5%; text-align: center; }
+      .hero h1 { font-size: 2.4rem; }
+      .hero-img img { width: 260px; height: 260px; }
+      .hero-btns { justify-content: center; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">🎂 Sweet Dreams</div>
+  <div class="nav-links">
+    <a onclick="scrollToMenu()">Menu</a>
+    <div class="user-info" id="user-info">
+      <span id="user-name">👤 User</span>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+    <a class="btn-nav" onclick="openLogin()" id="login-btn">Login / Sign Up</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <span class="hero-badge">Fresh Baked Daily</span>
+    <h1>Baked with <span>Love</span>,<br>Delivered Fresh</h1>
+    <p>Artisan cakes crafted for every celebration. Custom designs, premium ingredients, unforgettable taste.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="scrollToMenu()">Explore Menu</button>
+      <button class="btn-secondary" onclick="openLogin()">Order Now</button>
+    </div>
+  </div>
+  <div class="hero-img">
+    <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500&q=80" alt="Beautiful Cake">
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu" id="menu">
+  <div class="section-header">
+    <h2>Our Cake Menu</h2>
+    <div class="underline"></div>
+    <p>Handcrafted with the finest ingredients — tap to order</p>
+  </div>
+  <div class="category-tabs">
+    <button class="cat-tab active" onclick="filterCakes('all', this)">🎂 All</button>
+    <button class="cat-tab" onclick="filterCakes('chocolate', this)">🍫 Chocolate</button>
+    <button class="cat-tab" onclick="filterCakes('fruit', this)">🍓 Fruit</button>
+    <button class="cat-tab" onclick="filterCakes('classic', this)">✨ Classic</button>
+    <button class="cat-tab" onclick="filterCakes('custom', this)">🎨 Custom</button>
+  </div>
+  <div class="cake-grid" id="cake-grid">
+    <div class="spinner-wrap" style="grid-column:1/-1">
+      <div class="spinner"></div>
+      <p style="color:var(--gray)">Loading delicious cakes...</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>🎂 <span>Sweet Dreams Bakery</span> — Made with love in Tamil Nadu</p>
+  <p style="margin-top:0.5rem;font-size:0.8rem;">📞 9876543210 &nbsp;|&nbsp; ✉️ sweetdreams@bakery.com</p>
+</footer>
+
+<!-- ── LOGIN / REGISTER MODAL ── -->
+<div class="overlay" id="auth-overlay" onclick="closeOnBg(event,'auth-overlay')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="auth-title">Welcome Back 👋</h2>
+      <button class="modal-close" onclick="closeOverlay('auth-overlay')">✕</button>
+    </div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="tab-login" onclick="switchTab('login')">Login</button>
+      <button class="modal-tab" id="tab-register" onclick="switchTab('register')">Sign Up</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="form-login">
+      <div class="fg"><label>Phone Number</label><input type="tel" id="l-phone" placeholder="9876543210" maxlength="10"></div>
+      <div class="fg"><label>Password</label><input type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn-submit" onclick="doLogin()">Login</button>
+      <div class="modal-msg" id="l-msg"></div>
+      <div class="switch-text">New here? <a onclick="switchTab('register')">Create account</a></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="form-register" style="display:none">
+      <div class="fg"><label>Your Name</label><input type="text" id="r-name" placeholder="Enter your name"></div>
+      <div class="fg"><label>Phone Number</label><input type="tel" id="r-phone" placeholder="9876543210" maxlength="10"></div>
+      <div class="fg"><label>Password</label><input type="password" id="r-pass" placeholder="Min 6 characters"></div>
+      <button class="btn-submit" onclick="doRegister()">Create Account</button>
+      <div class="modal-msg" id="r-msg"></div>
+      <div class="switch-text">Already have account? <a onclick="switchTab('login')">Login</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ORDER MODAL ── -->
+<div class="overlay" id="order-overlay" onclick="closeOnBg(event,'order-overlay')">
+  <div class="modal order-modal">
+    <div class="modal-header">
+      <h2>Place Order 🎂</h2>
+      <button class="modal-close" onclick="closeOverlay('order-overlay')">✕</button>
+    </div>
+    <div class="order-cake-info" id="order-cake-info">
+      <img id="order-img" src="" alt="">
+      <div>
+        <h4 id="order-cake-name">Cake Name</h4>
+        <span id="order-cake-price">₹0</span>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Your Name *</label><input type="text" id="o-name" placeholder="Auto-filled"></div>
+      <div class="fg"><label>Phone *</label><input type="tel" id="o-phone" placeholder="Auto-filled"></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Quantity</label>
+        <select id="o-qty" onchange="updateOrderTotal()">
+          <option>1</option><option>2</option><option>3</option>
+          <option>4</option><option>5</option>
+        </select>
+      </div>
+      <div class="fg"><label>Delivery Date *</label><input type="date" id="o-date"></div>
+    </div>
+    <div class="fg"><label>Delivery Address *</label><input type="text" id="o-address" placeholder="Your full address"></div>
+    <div class="fg"><label>Special Notes</label><textarea id="o-notes" placeholder="Custom message, dietary needs, design ideas..."></textarea></div>
+    <div class="total-bar">
+      <span>Order Total</span>
+      <strong id="o-total">₹0</strong>
+    </div>
+    <button class="btn-submit" onclick="submitOrder()">✅ Confirm Order</button>
+    <div class="modal-msg" id="o-msg"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = '';
+  let allCakes = [];
+  let currentCake = null;
+  let currentUser = JSON.parse(localStorage.getItem('cakeUser') || 'null');
+
+  // ── INIT ──
+  window.onload = () => {
+    updateAuthUI();
+    loadCakes();
+    // Set min delivery date
+    const d = new Date(); d.setDate(d.getDate() + 1);
+    document.getElementById('o-date').min = d.toISOString().split('T')[0];
+  };
+
+  // ── AUTH UI ──
+  function updateAuthUI() {
+    if (currentUser) {
+      document.getElementById('login-btn').style.display = 'none';
+      const ui = document.getElementById('user-info');
+      ui.style.display = 'flex';
+      document.getElementById('user-name').textContent = '👤 ' + currentUser.name;
+    } else {
+      document.getElementById('login-btn').style.display = 'block';
+      document.getElementById('user-info').style.display = 'none';
+    }
+  }
+
+  // ── LOAD CAKES WITH IMAGES ──
+  async function loadCakes() {
+    try {
+      const res = await fetch(API + '/api/cakes');
+      allCakes = await res.json();
+      renderCakes(allCakes);
+    } catch {
+      // Demo mode — show sample cakes if backend not running
+      allCakes = [
+        { id:1, name:'Chocolate Truffle',  description:'Rich dark chocolate ganache with Belgian truffle layers', price:799,  category:'chocolate', image_url:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&q=80', featured:1 },
+        { id:2, name:'Strawberry Dream',   description:'Fresh cream with hand-picked strawberries',               price:699,  category:'fruit',     image_url:'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400&q=80', featured:1 },
+        { id:3, name:'Red Velvet Classic', description:'Velvety sponge with cream cheese frosting',               price:749,  category:'classic',   image_url:'https://images.unsplash.com/photo-1586788680434-30d324b2d46f?w=400&q=80', featured:1 },
+        { id:4, name:'Mango Delight',      description:'Alphonso mango cream — seasonal special',                 price:849,  category:'fruit',     image_url:'https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=400&q=80', featured:1 },
+        { id:5, name:'Black Forest',       description:'Cherries, whipped cream and chocolate shavings',          price:899,  category:'chocolate', image_url:'https://images.unsplash.com/photo-1567171466295-4afa63d45416?w=400&q=80', featured:0 },
+        { id:6, name:'Vanilla Bliss',      description:'Classic vanilla sponge with buttercream roses',           price:599,  category:'classic',   image_url:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80', featured:0 },
+        { id:7, name:'Custom Design',      description:'Your dream cake — tell us your design!',                  price:1299, category:'custom',    image_url:'https://images.unsplash.com/photo-1535141192574-5d4897c12636?w=400&q=80', featured:1 },
+        { id:8, name:'Butterscotch Cake',  description:'Caramel butterscotch layers with crunchy praline',        price:749,  category:'classic',   image_url:'https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=400&q=80', featured:0 },
+      ];
+      renderCakes(allCakes);
+    }
+  }
+
+  function renderCakes(cakes) {
+    const grid = document.getElementById('cake-grid');
+    if (!cakes.length) {
+      grid.innerHTML = '<p style="text-align:center;color:var(--gray);grid-column:1/-1;padding:3rem">No cakes in this category.</p>';
+      return;
+    }
+    grid.innerHTML = cakes.map(c => `
+      <div class="cake-card">
+        <div class="cake-img-wrap">
+          <img
+            src="${c.image_url || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'}"
+            alt="${c.name}"
+            loading="lazy"
+            onerror="this.src='https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'"
+          >
+          <span class="cake-badge">${c.category}</span>
+          ${c.featured ? '<span class="featured-badge">⭐ Featured</span>' : ''}
+        </div>
+        <div class="card-body">
+          <h3>${c.name}</h3>
+          <p>${c.description || 'Deliciously crafted with premium ingredients.'}</p>
+        </div>
+        <div class="card-footer">
+          <span class="price">₹${c.price}</span>
+          <button class="btn-order" onclick="handleOrder(${c.id})">Order Now</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function filterCakes(cat, btn) {
+    document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderCakes(cat === 'all' ? allCakes : allCakes.filter(c => c.category === cat));
+  }
+
+  // ── ORDER FLOW ──
+  function handleOrder(cakeId) {
+    if (!currentUser) {
+      showToast('Please login to place an order! 🔐', 'error');
+      openLogin();
+      return;
+    }
+    openOrderModal(cakeId);
+  }
+
+  function openOrderModal(cakeId) {
+    currentCake = allCakes.find(c => c.id === cakeId);
+    if (!currentCake) return;
+    document.getElementById('order-img').src        = currentCake.image_url || '';
+    document.getElementById('order-cake-name').textContent  = currentCake.name;
+    document.getElementById('order-cake-price').textContent = '₹' + currentCake.price;
+    document.getElementById('o-name').value    = currentUser.name;
+    document.getElementById('o-phone').value   = currentUser.phone;
+    document.getElementById('o-qty').value     = '1';
+    document.getElementById('o-address').value = '';
+    document.getElementById('o-notes').value   = '';
+    document.getElementById('o-msg').textContent = '';
+    updateOrderTotal();
+    document.getElementById('order-overlay').classList.add('show');
+  }
+
+  function updateOrderTotal() {
+    if (!currentCake) return;
+    const qty = parseInt(document.getElementById('o-qty').value) || 1;
+    document.getElementById('o-total').textContent = '₹' + (currentCake.price * qty).toLocaleString('en-IN');
+  }
+
+  async function submitOrder() {
+    const name    = document.getElementById('o-name').value.trim();
+    const phone   = document.getElementById('o-phone').value.trim();
+    const qty     = document.getElementById('o-qty').value;
+    const date    = document.getElementById('o-date').value;
+    const address = document.getElementById('o-address').value.trim();
+    const notes   = document.getElementById('o-notes').value.trim();
+    const msg     = document.getElementById('o-msg');
+
+    if (!date || !address) {
+      msg.className = 'modal-msg err';
+      msg.textContent = 'Please fill Delivery Date and Address!';
+      return;
+    }
+    try {
+      const res = await fetch(API + '/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customer_name: name, phone, cake_id: currentCake.id, quantity: qty, delivery_date: date, address, notes })
+      });
+      const data = await res.json();
+      if (data.order_id) {
+        closeOverlay('order-overlay');
+        showToast(`🎂 Order #${data.order_id} placed! Total ₹${data.total.toLocaleString('en-IN')}`, 'success');
+      } else {
+        msg.className = 'modal-msg err';
+        msg.textContent = data.error || 'Something went wrong';
+      }
+    } catch {
+      // Demo mode
+      closeOverlay('order-overlay');
+      showToast('🎂 Order placed successfully! (Demo mode)', 'success');
+    }
+  }
+
+  // ── AUTH ──
+  function openLogin() {
+    switchTab('login');
+    document.getElementById('auth-overlay').classList.add('show');
+  }
+
+  function switchTab(tab) {
+    document.getElementById('form-login').style.display    = tab === 'login'    ? 'block' : 'none';
+    document.getElementById('form-register').style.display = tab === 'register' ? 'block' : 'none';
+    document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+    document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+    document.getElementById('auth-title').textContent = tab === 'login' ? 'Welcome Back 👋' : 'Create Account 🎂';
+  }
+
+  async function doLogin() {
+    const phone = document.getElementById('l-phone').value.trim();
+    const pass  = document.getElementById('l-pass').value;
+    const msg   = document.getElementById('l-msg');
+    if (!phone || !pass) { msg.className='modal-msg err'; msg.textContent='Enter phone and password'; return; }
+    try {
+      const res = await fetch(API + '/api/auth/login', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ phone, password: pass })
+      });
+      const data = await res.json();
+      if (data.user) {
+        saveUser(data.user);
+      } else {
+        msg.className='modal-msg err'; msg.textContent = data.error || 'Login failed';
+      }
+    } catch {
+      // Demo mode — accept any login
+      if (phone.length === 10 && pass.length >= 1) {
+        saveUser({ name: 'Demo User', phone });
+      } else {
+        msg.className='modal-msg err'; msg.textContent='Enter valid 10-digit phone';
+      }
+    }
+  }
+
+  async function doRegister() {
+    const name  = document.getElementById('r-name').value.trim();
+    const phone = document.getElementById('r-phone').value.trim();
+    const pass  = document.getElementById('r-pass').value;
+    const msg   = document.getElementById('r-msg');
+    if (!name || !phone || !pass) { msg.className='modal-msg err'; msg.textContent='All fields required'; return; }
+    if (phone.length !== 10)      { msg.className='modal-msg err'; msg.textContent='Enter valid 10-digit phone'; return; }
+    if (pass.length < 6)          { msg.className='modal-msg err'; msg.textContent='Password min 6 characters'; return; }
+    try {
+      const res = await fetch(API + '/api/auth/register', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ name, phone, password: pass })
+      });
+      const data = await res.json();
+      if (data.user) {
+        saveUser(data.user);
+      } else {
+        msg.className='modal-msg err'; msg.textContent = data.error || 'Registration failed';
+      }
+    } catch {
+      // Demo mode
+      saveUser({ name, phone });
+    }
+  }
+
+  function saveUser(user) {
+    currentUser = user;
+    localStorage.setItem('cakeUser', JSON.stringify(user));
+    closeOverlay('auth-overlay');
+    updateAuthUI();
+    showToast('Welcome, ' + user.name + '! 🎂', 'success');
+  }
+
+  function logout() {
+    currentUser = null;
+    localStorage.removeItem('cakeUser');
+    updateAuthUI();
+    showToast('Logged out successfully', '');
+  }
+
+  // ── HELPERS ──
+  function scrollToMenu() {
+    document.getElementById('menu').scrollIntoView({ behavior:'smooth' });
+  }
+
+  function closeOverlay(id) {
+    document.getElementById(id).classList.remove('show');
+  }
+
+  function closeOnBg(e, id) {
+    if (e.target.id === id) closeOverlay(id);
+  }
+
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + (type || '');
+    setTimeout(() => t.className = 'toast', 3200);
+  }
+</script>
+</body>
+</html>
